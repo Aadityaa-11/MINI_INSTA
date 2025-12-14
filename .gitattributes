@@ -1,0 +1,11 @@
+# Auto-normalize all text files
+* text=auto
+
+# Explicitly set line endings for common files
+*.js text
+*.jsx text
+*.css text
+*.html text
+*.json text
+*.md text
+*.env text
