@@ -6,7 +6,7 @@ const Authz = (req, res, next) => {
 
     console.log("Authorization header:", authHeader);
 
-    // 1️⃣ Header must exist
+    //  Header must exist
     if (!authHeader) {
       return res.status(401).json({
         success: false,
@@ -14,7 +14,7 @@ const Authz = (req, res, next) => {
       });
     }
 
-    // 2️⃣ Must be Bearer token
+    // 2 Must be Bearer token
     if (!authHeader.startsWith("Bearer ")) {
       return res.status(401).json({
         success: false,
@@ -22,15 +22,15 @@ const Authz = (req, res, next) => {
       });
     }
 
-    // 3️⃣ Extract token safely
+    //  Extract token safely
     const token = authHeader.split(" ")[1];
     console.log("Token inside middleware:", token);
 
-    // 4️⃣ Verify token
+    //  Verify token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     console.log("Decoded token:", decoded);
 
-    // 5️⃣ Attach user id only
+    //  Attach user id only
     req.userId = decoded.id || decoded._id;
 
     next();
