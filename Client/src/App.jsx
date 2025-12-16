@@ -10,6 +10,7 @@ import {Toaster} from "react-hot-toast"
 import LoginForm from "./Pages/LoginForm";
 import Home from "./Pages/Home";
 import Contactus from "./Pages/Contactus";
+import PostCard from "./components/PostCard";
 
 export default function App() {
   return (
@@ -19,8 +20,9 @@ export default function App() {
         <Navbar />
 
         <Routes>
-          <Route path="/Home"  element={<Home/>}/>
+          <Route path="/"  element={<Home/>}/>
           <Route path="/feed" element={<Feed/>} />
+          {/* <Route path="/post/:postId" element={<PostCard/>} /> */}
           <Route path="/login" element={<LoginForm />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/create" element={<CreatePost />} />

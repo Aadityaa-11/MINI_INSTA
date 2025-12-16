@@ -13,13 +13,13 @@ const router = express.Router();
 
 
 router.post(
-  "/Home",
+  "/createPost",
   Authz,
-  upload.single("image"), // MUST be "image"
+  upload.single("Image"), // MUST be "image"
   CreatePost
 );
 router.get("/feed", Authz, getFeed);
-router.post("/:id/like", Authz, LikePost);
+router.post("/like/:id", Authz, LikePost)
 router.post("/:id/unlike", Authz, unlikePost);
 router.post("/:id/comment", Authz, commentPost);
 

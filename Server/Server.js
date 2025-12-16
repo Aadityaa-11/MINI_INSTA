@@ -20,16 +20,10 @@ app.use(
   })
 );
 
-const path = require("path");
-
+const path = require("path");  // this path is location of server 
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-// app.get("/", (req, res) => {
-// 	return res.json({
-// 		success:true,
-// 		message:'Your server is up and running.... and i am adi who is making this project'
-// 	});
-// });
+
 const AuthRoute = require("./Routes/Auth")
 app.use("/api/Auth" , AuthRoute )
 app.use("/api/User", require("./Routes/User"));

@@ -4,15 +4,11 @@ import { EndPoints } from "../API";
 
 const { SIGNUP_API , LOGIN_API} = EndPoints
 
-export const  Signup = async(FormData , navigate) => {
+export const  Signup = async(formData , navigate) => {
 
     const ToastId = toast.loading("loading.....")
     try{
-        const Response = await apiConnector( "POST" , SIGNUP_API , FormData , {
-            headers : {
-                "Content-Type" : "multipart/form-data"
-            }
-        })
+        const Response = await apiConnector( "POST" , SIGNUP_API , formData )
 
         if(!Response?.data?.success){
             throw new Error(Response?.data?.message || "Signup Failed")

@@ -1,5 +1,6 @@
 import { createContext, useState } from "react";
 import toast from "react-hot-toast";
+import {  useNavigate } from "react-router-dom";
 
 export const AuthContext = createContext();
 
@@ -8,6 +9,9 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(
     JSON.parse(localStorage.getItem("user"))
   );
+
+  const [post , setPosts] = useState([null])
+
 
   const login = (data) => {
     setToken(data.Token)
@@ -18,11 +22,12 @@ export const AuthProvider = ({ children }) => {
     console.log("token in authContext" , data.Token)
   };
 
-  const logout = () => {
+  const logout = (navigate) => {
     setToken(null)
     setUser(null);
     localStorage.clear();
     toast.success("Logout Successfull")
+    navigate("/Home")
     
   };
 

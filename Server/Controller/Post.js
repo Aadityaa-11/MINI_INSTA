@@ -3,13 +3,14 @@ const User = require("../Models/User");
 
 // const cloudinary = require("../config/cloudinary");
 
-// CREATE POST W
+// CREATE POST 
 exports.CreatePost = async (req, res) => {
   try {
     console.log("Inside CreatePost");
 
     const { Caption } = req.body;
-    const UserId = req.
+    const UserId = req.userId
+    // multer only req.file
 
     //  multer single file
     if (!req.file) {
@@ -20,23 +21,24 @@ exports.CreatePost = async (req, res) => {
     }
 
     // multer gives file here
-    const imagePath = req.file.path;
+    const ImagePath = `uploads/${req.file.filename}`
+    
 
     //  If using cloudinary
     // const uploadResult = await cloudinary.uploader.upload(imagePath, {
     //   folder: "TechZone",
     // });
 
-    const post = await Post.create({
-      image: imagePath, // or uploadResult.secure_url
+    const newPost = await Post.create({
+      Image: ImagePath, // or uploadResult.secure_url
       Caption,
-      user: req.userId,
+      User : UserId
     });
 
     return res.status(201).json({
       success: true,
       message: "Post uploaded successfully",
-      post,
+      post : newPost,
     });
 
   } catch (error) {
@@ -52,12 +54,50 @@ exports.CreatePost = async (req, res) => {
 // Like post
 exports.LikePost = async (req, res) => {
   try {
-    await Post.findByIdAndUpdate(req.params.id, {
-      $addToSet: { likes: req.userId },
-    });
-    res.json({ message: "Post liked" });
+
+    const postId = req.params.id 
+    const UserId = req.userId
+
+    // find the post 
+    const post = await Post.findById(postId)
+    if(!post){
+      return res.status(404).json({
+        success:false,
+        message:"Post not found"
+      })
+    }
+
+    // check if user already liked the post 
+    const index = post.Likes.findIndex(
+      (id) => id.toString() === UserId.toString()
+    );
+    console.log("index inside like post server" , index)
+
+    if(index == -1){
+      post.Likes.push(UserId)
+      await post.save()
+      return res.status(200).json({
+        success : true,
+        message: "Post Liked Successfull",
+        Likes : post.Likes
+      })
+    }else{
+      // already liked -> remove like
+      post.Likes.splice(index , 1)
+      await post.save()
+        return res.status(200).json({
+        success : true,
+        message: "Post unLiked Successfull",
+        Likes : post.Likes
+      })
+
+    }
+    
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return res.status(500).json({ 
+      success:false,
+      message: error.message 
+    });
   }
 };
 
@@ -95,7 +135,7 @@ exports.getFeed = async (req, res) => {
     const user = await User.findById(req.userId);
 
     const posts = await Post.find()
-      .populate("User" , "image Caption Likes Comments ")
+      .populate("User" , "Name ProfilePic Caption Likes Comments ")
       .sort({ createdAt: -1 });
 
     res.json({

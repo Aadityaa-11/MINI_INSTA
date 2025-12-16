@@ -8,23 +8,25 @@ exports.Signup = async(req, res) => {
     try{
         
         // extracting the data
-        const {Name , EmailId  , Password , ConfirmPassword} = req.body
-        const{ProfilePicture} = req.file
+        const {Name , EmailId  , Password } = req.body
+        // const{ProfilePicture} = req.file
+
+        
 
         // validation 
-        if(!Name || !EmailId  || !Password || !ConfirmPassword){
+        if(!Name || !EmailId  || !Password  ){
            return res.status(500).json({
             success : false,
             message : "All fields are required"
            })
         }
 
-        if (Password !== ConfirmPassword) {
-        return res.status(400).json({
-            success: false,
-            message: "Passwords do not match",
-        })
-       }
+        if(!req.file){
+            return res.status(400).json({
+                success : false,
+                message : "Image is required "
+            })
+        }
 
         // check use already exists 
         const ExistingUser = await User.findOne({EmailId})
@@ -35,14 +37,20 @@ exports.Signup = async(req, res) => {
             })
         }
 
+        console.log("Process reacehs here")
         // upload to cloudinary 
-        let Imageurl = ""
-        if(ProfilePicture){
-            const uploadedImage = await cloudinary.uploader.upload(ProfilePicture.path , {
-                folder : "TechZone"
-            })
-            Imageurl = uploadedImage.secure_url
-        }
+        // let Imageurl = ""
+        // if(ProfilePicture){
+        //     const uploadedImage = await cloudinary.uploader.upload(ProfilePicture.path , {
+        //         folder : "TechZone"
+        //     })
+        //     Imageurl = uploadedImage.secure_url
+        // }
+
+        
+         const ProfilePath = `uploads/${req.file.filename}`
+
+
 
         const hashedPassword = await bcrypt.hash(Password , 10)
 
@@ -51,7 +59,7 @@ exports.Signup = async(req, res) => {
             Name , 
             EmailId,
             Password : hashedPassword,
-            ProfilePic: req.file ? req.file.path : "",
+            ProfilePic: ProfilePath
         })
 
         return res.status(200).json({

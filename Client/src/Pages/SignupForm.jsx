@@ -32,7 +32,12 @@ export default function SignupForm() {
     formData.append("Name", form.Name);
     formData.append("EmailId", form.EmailId);
     formData.append("Password", form.Password);
-    formData.append("ProfilePic", form.ProfilePic);
+    formData.append("ProfilePic", ProfilePic);
+        console.log("FormData values:");
+      for (let pair of formData.entries()) {
+        console.log(pair[0], pair[1]);
+      }
+
     await Signup(formData , navigate)
     
   };

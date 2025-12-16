@@ -5,6 +5,7 @@ import { apiConnector } from "../apiconnector";
 import { PostEndPoints } from "../API";
 
 const{
+    CREATE_POST_API,
     GETALL_POST_API
 }= PostEndPoints
 
@@ -34,20 +35,20 @@ export const GETALLPOSTS = async() => {
 
 export const CREATEPOST = async (postData) => {
   try {
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("token")
+    console.log("Token inside createpost" , token)
     const response = await apiConnector(
       "POST",
-      "http://localhost:4000/api/Posts/Home",
+      CREATE_POST_API,
       postData, // { title, content, image }
-      {
-        Authorization: `Bearer ${token}`,
-      }
+       {
+            Authorization: `Bearer ${token}`,
+        }
     );
 
     if (!response?.data?.success) {
-      throw new Error("Error in creating post");
+      throw new Error("Error in creating post" );
     }
-
     toast.success("Post created successfully!");
     return response.data;
   } catch (error) {
@@ -111,13 +112,13 @@ export const GETCOMMENTS = async (postId) => {
 const BASE_URL = "http://localhost:4000/api/Posts";
 
 // Like / Unlike a post
-export const LIKEPOST = async (postId) => {
+export const LIKE_UNLIKE_POST = async (postId) => {
   try {
     const token = localStorage.getItem("token");
 
     const response = await apiConnector(
       "POST",
-      `${BASE_URL}/${postId}/like`,
+      `${BASE_URL}/like/${postId}`,
       null, // no body needed
       {
         Authorization: `Bearer ${token}`,
@@ -125,7 +126,7 @@ export const LIKEPOST = async (postId) => {
     );
 
     if (!response?.data?.success) {
-      throw new Error("Error liking/unliking post");
+      throw new Error("Error in  liking the post");
     }
 
     toast.success(response.data.message || "Post liked/unliked successfully!");

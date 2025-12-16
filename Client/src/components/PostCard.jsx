@@ -2,18 +2,29 @@ import { FaHeart, FaRegHeart, FaRegComment, FaShare } from "react-icons/fa";
 import API from "../api/axios";
 import { useState } from "react";
 import { useContext } from "react";
-import { LIKEPOST } from "../Services/Operations/PostApi";
+import { LIKE_UNLIKE_POST } from "../Services/Operations/PostApi";
 import { AuthContext } from "../Context/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 export default function PostCard({ post }) {
-  const [liked, setLiked] = useState(false);
-  const [likesCount, setLikesCount] = useState(post?.likes?.length || 0);
-
   const {user} = useContext(AuthContext)
+const [liked, setLiked] = useState(
+  post?.Likes?.includes(user?._id)
+);
+const [likesCount, setLikesCount] = useState(post?.Likes?.length || 0);
 
-  const likePost = async () => {
+
+// const[Follow , setFollow] = useState(
+//   user?.Following?.includes
+// )
+
+  
+  const navigate = useNavigate()
+
+  const likePost = async (e) => {
+    e.stopPropagation()
     try {
-      await LIKEPOST(`/posts/${post._id}/like`);
+      await LIKE_UNLIKE_POST(post._id);
       setLiked(!liked);
       setLikesCount((prev) => (liked ? prev - 1 : prev + 1));
     } catch (err) {
@@ -21,33 +32,44 @@ export default function PostCard({ post }) {
     }
   };
 
+  // const gotoPost = () =>{
+  //   navigate(`/post/${post._id}`)
+  // }
+
   return (
-    <div className="border rounded-lg mb-6 bg-white shadow-sm">
+    <div className="border rounded-lg mb-6 bg-white shadow-sm"
+       >   {/* click anywhere in the post  */}
 
       {/* USER HEADER */}
-      <div className="flex items-center gap-3 p-3">
-        <img
-          src={
-            post?.user?.profilePic
-              ? `http://localhost:4000/${post.user.profilePic}`
-              : `https://ui-avatars.com/api/?name=${user?.Name}`
-          }
-          alt="profile"
-          className="w-10 h-10 rounded-full object-cover"
-        />
-        <span className="font-semibold">
-          {user?.Name || "Unknown User"}
-        </span>
+      <div className="flex items-center gap-3 p-3" >
+
+        <div className="flex items-center gap-x-3">
+          <img
+            src={
+              post?.User?.ProfilePic
+                ? `http://localhost:4000/${post?.User?.ProfilePic}`
+                : `https://ui-avatars.com/api/?name=${post?.User?.Name}`
+            }
+            alt="profile"
+            className="w-10 h-10 rounded-full object-cover border-black border-1"
+          />
+          <span className="font-semibold">
+            {post?.User?.Name || "Unknown User"}
+          </span>
+        </div>
+
+        <div></div>
+
       </div>
 
       {/*if POST IMAGE */}
       <img
-        src={`http://localhost:4000/${post.image}`}
+        src={`http://localhost:4000/${post?.Image}`}
         alt="post"
-        className="w-full max-h-[500px] object-cover"
+        className="w-full max-h-[500px] object-cover rounded-md p-2"
       />
 
-      {/* 🔹 ACTION BUTTONS */}
+      {/* ACTION BUTTONS */}
       <div className="flex items-center gap-4 p-3 text-xl">
         <button onClick={likePost}>
           {liked ? (
@@ -72,14 +94,11 @@ export default function PostCard({ post }) {
           {likesCount} likes
         </p>
 
-        <p>
-          <span className="font-semibold mr-2">
-            {post?.user?.username}
-          </span>
-          {post.caption}
+        <p className="font-semibold text-md ">
+          {post?.Caption}
         </p>
 
-        {/* 🔹 COMMENTS */}
+        {/* COMMENTS */}
         {post?.comments?.length > 0 && (
           <div className="mt-2 space-y-1">
             {post.comments.map((c) => (

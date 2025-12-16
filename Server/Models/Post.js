@@ -1,11 +1,11 @@
 const mongoose = require("mongoose")
 
 const PostSchema = new mongoose.Schema({
-    UserName : {
+    User : {
         type : mongoose.Schema.Types.ObjectId,
         ref : "User"
     },
-    image : {
+    Image : {
         type : String,
         required : true
     }, 
