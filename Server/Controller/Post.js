@@ -9,6 +9,7 @@ exports.CreatePost = async (req, res) => {
     console.log("Inside CreatePost");
 
     const { Caption } = req.body;
+    const UserId = req.
 
     //  multer single file
     if (!req.file) {
