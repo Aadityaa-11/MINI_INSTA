@@ -1,7 +1,12 @@
-const BASE_URL= `http://localhost:5000/api/v1`
+const BASE_URL= `http://localhost:4000/api/`
 
 // authentication endpoints 
 export const EndPoints = {
-    SIGNUP_API : BASE_URL + "/signup",
-    LOGIN_API : BASE_URL + "/login"
+    SIGNUP_API : BASE_URL + "Auth/signup",
+    LOGIN_API : BASE_URL + "Auth/login"
+}
+
+// post endpoints
+export const PostEndPoints = {
+    GET_ALLPOST_API : BASE_URL + "/Posts/feed"
 }

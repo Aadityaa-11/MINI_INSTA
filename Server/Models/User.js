@@ -1,6 +1,9 @@
 const mongoose = require("mongoose")
 
 const UserSchema = new mongoose.Schema({
+    ProfilePicture : {
+        type : String,
+    },
     Name : {
         type: String,
         required: true,

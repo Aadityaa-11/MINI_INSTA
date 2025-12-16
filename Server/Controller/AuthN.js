@@ -9,6 +9,7 @@ exports.Signup = async(req, res) => {
         
         // extracting the data
         const {Name , EmailId  , Password , ConfirmPassword} = req.body
+        const{ProfilePicture} = req.file
 
         // validation 
         if(!Name || !EmailId  || !Password || !ConfirmPassword){
@@ -17,6 +18,13 @@ exports.Signup = async(req, res) => {
             message : "All fields are required"
            })
         }
+
+        if (Password !== ConfirmPassword) {
+        return res.status(400).json({
+            success: false,
+            message: "Passwords do not match",
+        })
+       }
 
         // check use already exists 
         const ExistingUser = await User.findOne({EmailId})
@@ -27,13 +35,23 @@ exports.Signup = async(req, res) => {
             })
         }
 
+        // upload to cloudinary 
+        let Imageurl = ""
+        if(ProfilePicture){
+            const uploadedImage = await cloudinary.uploader.upload(ProfilePicture.path , {
+                folder : "TechZone"
+            })
+            Imageurl = uploadedImage.secure_url
+        }
+
         const hashedPassword = await bcrypt.hash(Password , 10)
 
         // db me entry
         const user = await User.create({
             Name , 
             EmailId,
-            Password : hashedPassword
+            Password : hashedPassword,
+            ProfilePic: req.file ? req.file.path : "",
         })
 
         return res.status(200).json({

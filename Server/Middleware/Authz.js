@@ -2,28 +2,43 @@ const jwt = require("jsonwebtoken");
 
 const Authz = (req, res, next) => {
   try {
-    const token = req.headers.authorization.split(" ")[1]
+    const authHeader = req.headers.authorization;
 
-      console.log("HEADERS:", req.headers);
-    console.log("Token inside middleware:", token);
-    console.log("Authorization header:", req.headers.authorization);
+    console.log("Authorization header:", authHeader);
 
-
-    if (!token) {
+    // 1️⃣ Header must exist
+    if (!authHeader) {
       return res.status(401).json({
         success: false,
-        message: "Not Authorized",
+        message: "Authorization header missing",
       });
     }
 
+    // 2️⃣ Must be Bearer token
+    if (!authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid authorization format",
+      });
+    }
+
+    // 3️⃣ Extract token safely
+    const token = authHeader.split(" ")[1];
+    console.log("Token inside middleware:", token);
+
+    // 4️⃣ Verify token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    console.log("decoded" , decoded)
-    req.userId = decoded; // or decoded.id based on your JWT
+    console.log("Decoded token:", decoded);
+
+    // 5️⃣ Attach user id only
+    req.userId = decoded.id || decoded._id;
+
     next();
   } catch (error) {
+    console.error("Auth error:", error.message);
     return res.status(401).json({
       success: false,
-      message: "Invalid token",
+      message: "Invalid or expired token",
     });
   }
 };

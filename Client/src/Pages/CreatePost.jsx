@@ -2,19 +2,20 @@
 import { useState } from "react";
 import API from "../api/axios";
 import { useNavigate } from "react-router-dom";
+import { CREATEPOST } from "../Services/Operations/PostApi";
 
 export default function CreatePost() {
   const [image, setImage] = useState(null);
-  const [caption, setCaption] = useState("");
+  const [Caption, setCaption] = useState("");
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     const formData = new FormData();
     formData.append("image", image);
-    formData.append("caption", caption);
-    await API.post("/posts", formData);
-    navigate("/");
+    formData.append("Caption", Caption);
+    await CREATEPOST(formData)
+    navigate("/Home");
   };
 
   return (

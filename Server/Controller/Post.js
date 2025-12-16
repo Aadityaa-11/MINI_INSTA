@@ -10,7 +10,7 @@ exports.CreatePost = async (req, res) => {
 
     const { Caption } = req.body;
 
-    // ✅ multer single file
+    //  multer single file
     if (!req.file) {
       return res.status(400).json({
         success: false,
@@ -21,7 +21,7 @@ exports.CreatePost = async (req, res) => {
     // multer gives file here
     const imagePath = req.file.path;
 
-    // 🔹 If using cloudinary
+    //  If using cloudinary
     // const uploadResult = await cloudinary.uploader.upload(imagePath, {
     //   folder: "TechZone",
     // });
@@ -93,13 +93,15 @@ exports.getFeed = async (req, res) => {
   try {
     const user = await User.findById(req.userId);
 
-    const posts = await Post.find({
-      user: { $in: user.Following },
-    })
-      .populate("user likes comments.user")
+    const posts = await Post.find()
+      .populate("User" , "image Caption Likes Comments ")
       .sort({ createdAt: -1 });
 
-    res.json(posts);
+    res.json({
+      success : true,
+      message : "All Image Fetched Successfully",
+      Posts : posts
+    });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

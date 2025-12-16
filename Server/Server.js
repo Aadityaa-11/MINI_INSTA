@@ -10,6 +10,19 @@ dbconnect()
 
 require("dotenv").config()
 const PORT = process.env.PORT || 5000
+const cors = require("cors");
+// ✅ CORS CONFIG
+app.use(
+  cors({
+    origin: "http://localhost:5173", // frontend URL
+    credentials: true,
+   
+  })
+);
+
+const path = require("path");
+
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // app.get("/", (req, res) => {
 // 	return res.json({
@@ -25,6 +38,9 @@ app.use("/api/Posts", require("./Routes/Post"));
 app.listen( PORT , () => (
     console.log(`Server is renning at ${PORT}`)
 ))
+
+
+
 
 
 
